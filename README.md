@@ -66,5 +66,6 @@ pbe-team1/
 | 04/11/2026 | [ProgressReport_PBE_04_11_26.pptx](Progress%20Reports/ProgressReport_PBE_04_11_26.pptx) |
 | 18/11/2026 | [ProgressReport_PBE_18_11_26.pptx](Progress%20Reports/ProgressReport_PBE_18_11_26.pptx) |
 | 25/11/2026 | [ProgressReport_PBE_25_11_26.pptx](Progress%20Reports/ProgressReport_PBE_25_11_26.pptx) (mid-term review) |
+| 02/12/2026 | [ProgressReport_PBE_02_12_26.pptx](Progress%20Reports/ProgressReport_PBE_02_12_26.pptx) |
 
 Todos los informes están en la carpeta [`Progress Reports`](Progress%20Reports).
