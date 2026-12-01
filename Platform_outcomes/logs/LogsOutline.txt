@@ -1,0 +1,59 @@
+PBE Team 1 - Platform Integration Outcomes (B3) - LogsOutline
+Horas en hora local (CET, UTC+1). Los JSON exportados de TTS usan UTC (restar 1 h).
+
+app_2026-11-18_nodered_uplink.json
+  Task 2 (uplink TTS -> Node-RED):
+    10:05:21  uplink real del Arduino (ECG: 86/105/61/10) recibido en Node-RED
+    10:08:17  uplink simulado 01 4B 5F 41 08 (75/95/65/8) recibido en Node-RED
+
+app_2026-11-18_nodered_downlink.json
+  Task 2 (downlink Node-RED -> TTS):
+    10:17:30  downlink publicado por Node-RED por MQTT (API key) -> 01 02 01 78, FPort 1
+
+app_2026-11-25_grafana.json  (contiene también los uplinks del 24/11)
+  Task 3 (almacenamiento en InfluxDB3):
+    24/11 17:18:18 - 17:49:31  5 uplinks simulados guardados en InfluxDB3 (Node-RED: HTTP 204)
+  Task 4 (Grafana: dashboard y alarma):
+    25/11 08:42:56  uplink real del Arduino (sketch v2) visible en el dashboard
+    25/11 09:26:48 - 09:27:00  uplinks simulados para el dashboard
+    25/11 09:50:19  uplink simulado 01 40 4B 37 04 (minPulse 55) -> alarma Grafana en Firing
+    25/11 09:52:35  uplink simulado 01 4B 5F 41 08 (minPulse 65) -> alarma vuelve a Normal
+  Integración con el Sensing Block (Ares, RPi):
+    25/11 09:53:50 y 09:56:04  uplinks reales desde la Raspberry
+    25/11 09:54:44  downlink de prueba (byte 09, consola TTS) entregado al Arduino a las 09:56:04
+
+app_2026-11-25_downlink_automatico.json
+  Task 5 (downlink automático por alarma, Node-RED):
+    10:25:44  Live data limpiado (inicio de la prueba)
+    10:26:01  uplink simulado 01 4B 5F 41 08, FPort 2 (minPulse 65) -> sin downlink
+    10:26:20  uplink simulado 01 40 4B 37 04, FPort 2 (minPulse 55) -> Node-RED publica downlink automático
+    10:26:20  downlink recibido en TTS: VISIT DOCTOR / 1000 Hz / tipo 1 / 150 s -> 02 00 01 96, FPort 1
+
+app_2026-11-25_downlink_v3.json
+  Task 5 (formato de downlink v3, por tipos):
+    10:52:46  inject "Configuración seguimiento" -> 02 0A 32 78 (cada 10 min, alarma < 50 o > 120)
+    10:52:51  join del Arduino (Raspberry de Ares)
+    10:55:03  inject "Feedback médico" -> 01 00 00 (GOOD, NONE)
+    10:55:04  uplink REAL desde la Raspberry 51/132/41/14 (minPulse 41) -> alarma automática -> 01 02 01 (VISIT DOCTOR, REST)
+    10:55:04  downlink programado hacia el dispositivo
+    10:55:59  uplink simulado 01 40 4B 37 04 (FPort 2) -> alarma automática -> 01 02 01
+
+app_2026-11-28_alarma_gravedad.json
+  Task 5 (alarma automática según gravedad, formato v4):
+    17:43:17  Live data limpiado
+    17:43:56  uplink simulado 01 4B 5F 41 08 (minPulse 65) -> sin downlink
+    17:44:24  uplink simulado 01 40 4B 37 04 (minPulse 55) -> 01 02 03 WARNING + REPEAT MEASUREMENT
+    17:44:38  uplink simulado 01 3C 4B 2D 04 (minPulse 45) -> 01 02 04 WARNING + VISIT DOCTOR (empeora: se avisa aunque no haya pasado 1 h)
+    17:44:46  uplink simulado 01 32 46 23 04 (minPulse 35) -> 01 03 05 CRITICAL + CALL 112
+    Todos los uplinks guardados en InfluxDB3 (Node-RED: HTTP 204)
+
+29/11/2026 (sin JSON exportado; evidencias en docs/evidencias/*_29_11.png)
+  Task 3/4 (Grafana leyendo la tabla nueva tts_lora_uplink_data):
+    17:33:09 - 17:33:39  uplinks simulados 01 4B 5F 41 / 01 50 64 46 06 / 01 40 4B 37 04 / 01 4B 5F 41 08
+    17:33:29  minPulse 55 -> alarma automática Node-RED -> 01 02 03 (WARNING + REPEAT MEASUREMENT)
+    ~17:37    alarma Grafana "Pulso mínimo bajo" en Firing; ~17:40 vuelve a Normal
+  Task 5 (botón de Grafana):
+    18:30:32  botón VISIT DOCTOR (Canvas) -> POST /grafana-trigger -> downlink 01 02 04, FPort 1
+
+Nota: en los JSON se ha eliminado el subcampo 'authentication' (identificador de la API key);
+el resto del contenido es el exportado de TTS sin cambios.

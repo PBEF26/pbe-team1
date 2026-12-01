@@ -1,0 +1,318 @@
+[
+    {
+        "id": "4c9c00f1a461a97c",
+        "type": "tab",
+        "label": "Flujo 1",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "9d062f9ded1e12b1",
+        "type": "mqtt-broker",
+        "name": "TTS",
+        "broker": "eu1.cloud.thethings.network",
+        "port": 1883,
+        "clientid": "",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": 4,
+        "keepalive": 60,
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthTopic": "",
+        "birthQos": "0",
+        "birthRetain": "false",
+        "birthPayload": "",
+        "birthMsg": {},
+        "closeTopic": "",
+        "closeQos": "0",
+        "closeRetain": "false",
+        "closePayload": "",
+        "closeMsg": {},
+        "willTopic": "",
+        "willQos": "0",
+        "willRetain": "false",
+        "willPayload": "",
+        "willMsg": {},
+        "userProps": "",
+        "sessionExpiry": ""
+    },
+    {
+        "id": "cece9faf453b87a2",
+        "type": "influxdb3-config",
+        "name": "LOCAL_INFLUXDB",
+        "host": "http://localhost:8181",
+        "database": "pbe_lora_data",
+        "tlsRejectUnauthorized": true,
+        "caCertPath": ""
+    },
+    {
+        "id": "ae4e687df17d543c",
+        "type": "mqtt in",
+        "z": "4c9c00f1a461a97c",
+        "name": "Uplink TTS",
+        "topic": "v3/pbe-team1-2026@ttn/devices/+/up",
+        "qos": "2",
+        "datatype": "json",
+        "broker": "9d062f9ded1e12b1",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 420,
+        "y": 200,
+        "wires": [
+            [
+                "5032dcac14257f2e",
+                "cece7b1da4a99d39",
+                "8c1ad378d97a251e"
+            ]
+        ]
+    },
+    {
+        "id": "5032dcac14257f2e",
+        "type": "function",
+        "z": "4c9c00f1a461a97c",
+        "name": "Extraer decoded_payload",
+        "func": "msg.payload = msg.payload.uplink_message.decoded_payload;\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 630,
+        "y": 200,
+        "wires": [
+            [
+                "365b3764ef026060"
+            ]
+        ]
+    },
+    {
+        "id": "365b3764ef026060",
+        "type": "debug",
+        "z": "4c9c00f1a461a97c",
+        "name": "debug 1",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 820,
+        "y": 200,
+        "wires": []
+    },
+    {
+        "id": "8ad3715290647669",
+        "type": "inject",
+        "z": "4c9c00f1a461a97c",
+        "name": "Feedback médico",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "{\"msgType\":1,\"healthReport\":\"GOOD\",\"action\":\"NONE\"}",
+        "payloadType": "json",
+        "x": 430,
+        "y": 300,
+        "wires": [
+            [
+                "a8c41c84a87c964a"
+            ]
+        ]
+    },
+    {
+        "id": "a8c41c84a87c964a",
+        "type": "function",
+        "z": "4c9c00f1a461a97c",
+        "name": "Construir downlink",
+        "func": "return {\n    \"payload\": {\n        \"downlinks\": [{\n            \"f_port\": 1,\n            \"decoded_payload\": msg.payload,\n            \"priority\": \"NORMAL\"\n        }]\n    }\n}\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 630,
+        "y": 300,
+        "wires": [
+            [
+                "67413367f84576fa"
+            ]
+        ]
+    },
+    {
+        "id": "67413367f84576fa",
+        "type": "mqtt out",
+        "z": "4c9c00f1a461a97c",
+        "name": "Downlink TTS",
+        "topic": "v3/pbe-team1-2026@ttn/devices/pbe-team1-arduino/down/push",
+        "qos": "0",
+        "retain": "",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "9d062f9ded1e12b1",
+        "x": 840,
+        "y": 300,
+        "wires": []
+    },
+    {
+        "id": "cece7b1da4a99d39",
+        "type": "function",
+        "z": "4c9c00f1a461a97c",
+        "name": "Alarma → downlink",
+        "func": "// Alarma automática: elige el mensaje para el paciente según la gravedad del pulso mínimo\nconst d = msg.payload?.uplink_message?.decoded_payload;\nif (!d || typeof d.minPulse !== \"number\") return null;\n\nlet nivel, estado, accion;\nif (d.minPulse < 40) { nivel = 3; estado = \"CRITICAL\"; accion = \"CALL 112\"; }\nelse if (d.minPulse < 50) { nivel = 2; estado = \"WARNING\"; accion = \"VISIT DOCTOR\"; }\nelse if (d.minPulse < 60) { nivel = 1; estado = \"WARNING\"; accion = \"REPEAT MEASUREMENT\"; }\nelse return null;   // pulso normal: no se envía nada\n\n// Máximo 1 aviso por hora (límite de downlinks de TTN), salvo que la situación empeore\nconst ultimo = context.get(\"ultimoAviso\") || { t: 0, nivel: 0 };\nconst ahora = Date.now();\nif (ahora - ultimo.t < 60 * 60 * 1000 && nivel <= ultimo.nivel) return null;\ncontext.set(\"ultimoAviso\", { t: ahora, nivel: nivel });\n\nmsg.payload = {\n    downlinks: [{\n        f_port: 1,\n        priority: \"NORMAL\",\n        decoded_payload: { msgType: 1, healthReport: estado, action: accion }\n    }]\n};\nnode.warn(\"Alarma: minPulse = \" + d.minPulse + \" -> \" + estado + \" + \" + accion);\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 630,
+        "y": 260,
+        "wires": [
+            [
+                "67413367f84576fa"
+            ]
+        ]
+    },
+    {
+        "id": "fd534962388a34eb",
+        "type": "inject",
+        "z": "4c9c00f1a461a97c",
+        "name": "Configuración seguimiento",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "{\"msgType\":2,\"updateRate\":10,\"alarmMin\":50,\"alarmMax\":120}",
+        "payloadType": "json",
+        "x": 710,
+        "y": 460,
+        "wires": [
+            [
+                "a8c41c84a87c964a"
+            ]
+        ]
+    },
+    {
+        "id": "8c1ad378d97a251e",
+        "type": "function",
+        "z": "4c9c00f1a461a97c",
+        "name": "Prepare InfluxDB payload",
+        "func": "const tts_payload = msg.payload;\nconst uplink_message = tts_payload.uplink_message;\n\n// Tags (Allow filtering)\nconst tags = {\n    device_id: tts_payload.end_device_ids.device_id,\n    application_id: tts_payload.end_device_ids.application_ids.application_id,\n    dev_eui: tts_payload.end_device_ids.dev_eui,\n    dev_addr: tts_payload.end_device_ids.dev_addr\n};\n\n// Fields (Measured data to be saved)\nconst fields = uplink_message.decoded_payload || {};\n\nfields.f_port = uplink_message.f_port;\nfields.channel = uplink_message.settings.data_rate.lora.bandwidth;\nfields.sf = uplink_message.settings.data_rate.lora.spreading_factor;\nfields.bandwidth = uplink_message.settings.data_rate.lora.bandwidth;\nfields.rx_gws = uplink_message.rx_metadata ? uplink_message.rx_metadata.length : 0;\n\nif (fields.rx_gws >= 1) {\n    fields.gw1_id = uplink_message.rx_metadata[0].gateway_ids.gateway_id;\n    fields.gw1_rssi = uplink_message.rx_metadata[0].rssi;\n    fields.gw1_snr = uplink_message.rx_metadata[0].snr;\n    fields.gw1_channel_rssi = uplink_message.rx_metadata[0].channel_rssi;\n}\n\nmsg = {};\nmsg.measurement = \"tts_lora_uplink_data\";\nmsg.payload = {\n    fields: fields,\n    tags: tags,\n    // Use the timestamp of the LoRa reception\n    timestamp: new Date(tts_payload.received_at).getTime()\n};\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 470,
+        "y": 540,
+        "wires": [
+            [
+                "8d27d16bb2eb142b"
+            ]
+        ]
+    },
+    {
+        "id": "8d27d16bb2eb142b",
+        "type": "influxdb3-write",
+        "z": "4c9c00f1a461a97c",
+        "influxdb": "cece9faf453b87a2",
+        "name": "",
+        "measurement": "tts_lora_uplink_data",
+        "database": "",
+        "allowPartialWrites": false,
+        "noSync": false,
+        "x": 680,
+        "y": 540,
+        "wires": [
+            [
+                "388e1fcc17d33036"
+            ]
+        ]
+    },
+    {
+        "id": "388e1fcc17d33036",
+        "type": "debug",
+        "z": "4c9c00f1a461a97c",
+        "name": "debug 2",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 840,
+        "y": 540,
+        "wires": []
+    },
+    {
+        "id": "d71f73c5ac200134",
+        "type": "http in",
+        "z": "4c9c00f1a461a97c",
+        "name": "Grafana downlink",
+        "url": "/grafana-trigger",
+        "method": "post",
+        "upload": false,
+        "skipBodyParsing": false,
+        "swaggerDoc": "",
+        "x": 480,
+        "y": 640,
+        "wires": [
+            [
+                "a8c41c84a87c964a",
+                "a0d9973a1b7770e5"
+            ]
+        ]
+    },
+    {
+        "id": "a0d9973a1b7770e5",
+        "type": "http response",
+        "z": "4c9c00f1a461a97c",
+        "name": "",
+        "statusCode": "",
+        "headers": {},
+        "x": 690,
+        "y": 640,
+        "wires": []
+    },
+    {
+        "id": "f1400c2a9e63f8c8",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "node-red-contrib-influxdb3": "1.1.1"
+        }
+    }
+]

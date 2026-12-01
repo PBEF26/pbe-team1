@@ -1,0 +1,446 @@
+[
+  {
+    "name": "as.down.data.receive",
+    "time": "2026-11-28T16:44:46.940610430Z",
+    "identifiers": [
+      {
+        "device_ids": {
+          "device_id": "pbe-team1-arduino",
+          "application_ids": {
+            "application_id": "pbe-team1-2026"
+          },
+          "dev_eui": "A8610A3539227306",
+          "join_eui": "0000000000000001"
+        }
+      }
+    ],
+    "data": {
+      "@type": "type.googleapis.com/ttn.lorawan.v3.ApplicationDownlink",
+      "f_port": 1,
+      "frm_payload": "AQMF",
+      "decoded_payload": {
+        "action": "CALL 112",
+        "healthReport": "CRITICAL",
+        "msgType": 1
+      },
+      "priority": "NORMAL",
+      "correlation_ids": [
+        "as:downlink:01M8HGQ0YV4XZ4KPN35YGNZM99"
+      ]
+    },
+    "correlation_ids": [
+      "as:downlink:01M8HGQ0YV4XZ4KPN35YGNZM99"
+    ],
+    "origin": "ip-10-100-13-180.eu-west-1.compute.internal",
+    "context": {
+      "tenant-id": "CgN0dG4="
+    },
+    "visibility": {
+      "rights": [
+        "RIGHT_APPLICATION_TRAFFIC_READ"
+      ]
+    },
+    "unique_id": "01M8HGQ0YW55N5PHTCP52VHXD0"
+  },
+  {
+    "name": "as.up.data.forward",
+    "time": "2026-11-28T16:44:46.561624890Z",
+    "identifiers": [
+      {
+        "device_ids": {
+          "device_id": "pbe-team1-arduino",
+          "application_ids": {
+            "application_id": "pbe-team1-2026"
+          },
+          "dev_eui": "A8610A3539227306",
+          "join_eui": "0000000000000001"
+        }
+      }
+    ],
+    "data": {
+      "@type": "type.googleapis.com/ttn.lorawan.v3.ApplicationUp",
+      "end_device_ids": {
+        "device_id": "pbe-team1-arduino",
+        "application_ids": {
+          "application_id": "pbe-team1-2026"
+        },
+        "dev_eui": "A8610A3539227306",
+        "join_eui": "0000000000000001"
+      },
+      "correlation_ids": [
+        "as:up:01M8HGQ0K0B9DVB3BZ48ZX9D57",
+        "rpc:/ttn.lorawan.v3.AppAs/SimulateUplink:b3db78f3-2c33-4234-be65-326f92a06b96"
+      ],
+      "received_at": "2026-11-28T16:44:46.559637202Z",
+      "uplink_message": {
+        "f_port": 2,
+        "frm_payload": "ATJGIwQ=",
+        "decoded_payload": {
+          "avrgPulse": 50,
+          "maxPulse": 70,
+          "minPulse": 35,
+          "msgtype": 1,
+          "stdPulse": 4
+        },
+        "rx_metadata": [
+          {
+            "gateway_ids": {
+              "gateway_id": "test"
+            },
+            "rssi": 42,
+            "channel_rssi": 42,
+            "snr": 4.2
+          }
+        ],
+        "settings": {
+          "data_rate": {
+            "lora": {
+              "bandwidth": 125000,
+              "spreading_factor": 7
+            }
+          },
+          "frequency": "868000000"
+        }
+      },
+      "simulated": true
+    },
+    "correlation_ids": [
+      "as:up:01M8HGQ0K0B9DVB3BZ48ZX9D57",
+      "rpc:/ttn.lorawan.v3.AppAs/SimulateUplink:b3db78f3-2c33-4234-be65-326f92a06b96"
+    ],
+    "origin": "ip-10-100-6-19.eu-west-1.compute.internal",
+    "context": {
+      "tenant-id": "CgN0dG4="
+    },
+    "visibility": {
+      "rights": [
+        "RIGHT_APPLICATION_TRAFFIC_READ"
+      ]
+    },
+    "unique_id": "01M8HGQ0K1ZE11Q6QERSMMB8FA"
+  },
+  {
+    "name": "as.down.data.receive",
+    "time": "2026-11-28T16:44:38.186945527Z",
+    "identifiers": [
+      {
+        "device_ids": {
+          "device_id": "pbe-team1-arduino",
+          "application_ids": {
+            "application_id": "pbe-team1-2026"
+          },
+          "dev_eui": "A8610A3539227306",
+          "join_eui": "0000000000000001"
+        }
+      }
+    ],
+    "data": {
+      "@type": "type.googleapis.com/ttn.lorawan.v3.ApplicationDownlink",
+      "f_port": 1,
+      "frm_payload": "AQIE",
+      "decoded_payload": {
+        "action": "VISIT DOCTOR",
+        "healthReport": "WARNING",
+        "msgType": 1
+      },
+      "priority": "NORMAL",
+      "correlation_ids": [
+        "as:downlink:01M8HGPRD9B1NR09NRZAD4XJ5H"
+      ]
+    },
+    "correlation_ids": [
+      "as:downlink:01M8HGPRD9B1NR09NRZAD4XJ5H"
+    ],
+    "origin": "ip-10-100-13-180.eu-west-1.compute.internal",
+    "context": {
+      "tenant-id": "CgN0dG4="
+    },
+    "visibility": {
+      "rights": [
+        "RIGHT_APPLICATION_TRAFFIC_READ"
+      ]
+    },
+    "unique_id": "01M8HGPRDAG6DBTPQZVA2ANFTB"
+  },
+  {
+    "name": "as.up.data.forward",
+    "time": "2026-11-28T16:44:38.140563498Z",
+    "identifiers": [
+      {
+        "device_ids": {
+          "device_id": "pbe-team1-arduino",
+          "application_ids": {
+            "application_id": "pbe-team1-2026"
+          },
+          "dev_eui": "A8610A3539227306",
+          "join_eui": "0000000000000001"
+        }
+      }
+    ],
+    "data": {
+      "@type": "type.googleapis.com/ttn.lorawan.v3.ApplicationUp",
+      "end_device_ids": {
+        "device_id": "pbe-team1-arduino",
+        "application_ids": {
+          "application_id": "pbe-team1-2026"
+        },
+        "dev_eui": "A8610A3539227306",
+        "join_eui": "0000000000000001"
+      },
+      "correlation_ids": [
+        "as:up:01M8HGPRBV1A52T9MZPEYA4CZG",
+        "rpc:/ttn.lorawan.v3.AppAs/SimulateUplink:245ea634-ccb8-49ee-91ae-92d92cfc78da"
+      ],
+      "received_at": "2026-11-28T16:44:38.137809338Z",
+      "uplink_message": {
+        "f_port": 2,
+        "frm_payload": "ATxLLQQ=",
+        "decoded_payload": {
+          "avrgPulse": 60,
+          "maxPulse": 75,
+          "minPulse": 45,
+          "msgtype": 1,
+          "stdPulse": 4
+        },
+        "rx_metadata": [
+          {
+            "gateway_ids": {
+              "gateway_id": "test"
+            },
+            "rssi": 42,
+            "channel_rssi": 42,
+            "snr": 4.2
+          }
+        ],
+        "settings": {
+          "data_rate": {
+            "lora": {
+              "bandwidth": 125000,
+              "spreading_factor": 7
+            }
+          },
+          "frequency": "868000000"
+        }
+      },
+      "simulated": true
+    },
+    "correlation_ids": [
+      "as:up:01M8HGPRBV1A52T9MZPEYA4CZG",
+      "rpc:/ttn.lorawan.v3.AppAs/SimulateUplink:245ea634-ccb8-49ee-91ae-92d92cfc78da"
+    ],
+    "origin": "ip-10-100-13-180.eu-west-1.compute.internal",
+    "context": {
+      "tenant-id": "CgN0dG4="
+    },
+    "visibility": {
+      "rights": [
+        "RIGHT_APPLICATION_TRAFFIC_READ"
+      ]
+    },
+    "unique_id": "01M8HGPRBW690KRA4SCWY1V1QF"
+  },
+  {
+    "name": "as.down.data.receive",
+    "time": "2026-11-28T16:44:24.874913464Z",
+    "identifiers": [
+      {
+        "device_ids": {
+          "device_id": "pbe-team1-arduino",
+          "application_ids": {
+            "application_id": "pbe-team1-2026"
+          },
+          "dev_eui": "A8610A3539227306",
+          "join_eui": "0000000000000001"
+        }
+      }
+    ],
+    "data": {
+      "@type": "type.googleapis.com/ttn.lorawan.v3.ApplicationDownlink",
+      "f_port": 1,
+      "frm_payload": "AQID",
+      "decoded_payload": {
+        "action": "REPEAT MEASUREMENT",
+        "healthReport": "WARNING",
+        "msgType": 1
+      },
+      "priority": "NORMAL",
+      "correlation_ids": [
+        "as:downlink:01M8HGPBD9YSNTA9RZT05VYCFB"
+      ]
+    },
+    "correlation_ids": [
+      "as:downlink:01M8HGPBD9YSNTA9RZT05VYCFB"
+    ],
+    "origin": "ip-10-100-13-180.eu-west-1.compute.internal",
+    "context": {
+      "tenant-id": "CgN0dG4="
+    },
+    "visibility": {
+      "rights": [
+        "RIGHT_APPLICATION_TRAFFIC_READ"
+      ]
+    },
+    "unique_id": "01M8HGPBDA4TFR2BJXXARH99V5"
+  },
+  {
+    "name": "as.up.data.forward",
+    "time": "2026-11-28T16:44:24.788029068Z",
+    "identifiers": [
+      {
+        "device_ids": {
+          "device_id": "pbe-team1-arduino",
+          "application_ids": {
+            "application_id": "pbe-team1-2026"
+          },
+          "dev_eui": "A8610A3539227306",
+          "join_eui": "0000000000000001"
+        }
+      }
+    ],
+    "data": {
+      "@type": "type.googleapis.com/ttn.lorawan.v3.ApplicationUp",
+      "end_device_ids": {
+        "device_id": "pbe-team1-arduino",
+        "application_ids": {
+          "application_id": "pbe-team1-2026"
+        },
+        "dev_eui": "A8610A3539227306",
+        "join_eui": "0000000000000001"
+      },
+      "correlation_ids": [
+        "as:up:01M8HGPBAJ88T0865PDMVKGNHC",
+        "rpc:/ttn.lorawan.v3.AppAs/SimulateUplink:0bf960c2-fbce-4245-b13b-0d8fe498026e"
+      ],
+      "received_at": "2026-11-28T16:44:24.785488916Z",
+      "uplink_message": {
+        "f_port": 2,
+        "frm_payload": "AUBLNwQ=",
+        "decoded_payload": {
+          "avrgPulse": 64,
+          "maxPulse": 75,
+          "minPulse": 55,
+          "msgtype": 1,
+          "stdPulse": 4
+        },
+        "rx_metadata": [
+          {
+            "gateway_ids": {
+              "gateway_id": "test"
+            },
+            "rssi": 42,
+            "channel_rssi": 42,
+            "snr": 4.2
+          }
+        ],
+        "settings": {
+          "data_rate": {
+            "lora": {
+              "bandwidth": 125000,
+              "spreading_factor": 7
+            }
+          },
+          "frequency": "868000000"
+        }
+      },
+      "simulated": true
+    },
+    "correlation_ids": [
+      "as:up:01M8HGPBAJ88T0865PDMVKGNHC",
+      "rpc:/ttn.lorawan.v3.AppAs/SimulateUplink:0bf960c2-fbce-4245-b13b-0d8fe498026e"
+    ],
+    "origin": "ip-10-100-13-180.eu-west-1.compute.internal",
+    "context": {
+      "tenant-id": "CgN0dG4="
+    },
+    "visibility": {
+      "rights": [
+        "RIGHT_APPLICATION_TRAFFIC_READ"
+      ]
+    },
+    "unique_id": "01M8HGPBAM6AB9W32YYGBY2TM7"
+  },
+  {
+    "name": "as.up.data.forward",
+    "time": "2026-11-28T16:43:56.820115466Z",
+    "identifiers": [
+      {
+        "device_ids": {
+          "device_id": "pbe-team1-arduino",
+          "application_ids": {
+            "application_id": "pbe-team1-2026"
+          },
+          "dev_eui": "A8610A3539227306",
+          "join_eui": "0000000000000001"
+        }
+      }
+    ],
+    "data": {
+      "@type": "type.googleapis.com/ttn.lorawan.v3.ApplicationUp",
+      "end_device_ids": {
+        "device_id": "pbe-team1-arduino",
+        "application_ids": {
+          "application_id": "pbe-team1-2026"
+        },
+        "dev_eui": "A8610A3539227306",
+        "join_eui": "0000000000000001"
+      },
+      "correlation_ids": [
+        "as:up:01M8HGNG0JW5NKSR3GYW86BY8K",
+        "rpc:/ttn.lorawan.v3.AppAs/SimulateUplink:c6a2cf20-2c5f-4ea6-ae85-ae57aa8e1dd4"
+      ],
+      "received_at": "2026-11-28T16:43:56.817871714Z",
+      "uplink_message": {
+        "f_port": 2,
+        "frm_payload": "AUtfQQg=",
+        "decoded_payload": {
+          "avrgPulse": 75,
+          "maxPulse": 95,
+          "minPulse": 65,
+          "msgtype": 1,
+          "stdPulse": 8
+        },
+        "rx_metadata": [
+          {
+            "gateway_ids": {
+              "gateway_id": "test"
+            },
+            "rssi": 42,
+            "channel_rssi": 42,
+            "snr": 4.2
+          }
+        ],
+        "settings": {
+          "data_rate": {
+            "lora": {
+              "bandwidth": 125000,
+              "spreading_factor": 7
+            }
+          },
+          "frequency": "868000000"
+        }
+      },
+      "simulated": true
+    },
+    "correlation_ids": [
+      "as:up:01M8HGNG0JW5NKSR3GYW86BY8K",
+      "rpc:/ttn.lorawan.v3.AppAs/SimulateUplink:c6a2cf20-2c5f-4ea6-ae85-ae57aa8e1dd4"
+    ],
+    "origin": "ip-10-100-4-76.eu-west-1.compute.internal",
+    "context": {
+      "tenant-id": "CgN0dG4="
+    },
+    "visibility": {
+      "rights": [
+        "RIGHT_APPLICATION_TRAFFIC_READ"
+      ]
+    },
+    "unique_id": "01M8HGNG0MQ9ASAB932GB2FCZP"
+  },
+  {
+    "time": "2026-11-28T16:43:17.476Z",
+    "name": "synthetic.status.cleared",
+    "isError": false,
+    "isSynthetic": true,
+    "unique_id": "synthetic.1795884197476"
+  }
+]
