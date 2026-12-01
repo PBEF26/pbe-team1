@@ -1,0 +1,16 @@
+IMPORTANT — B2 PBE G12 (01-12-2026)
+Els 5 .py d'aquesta carpeta son una RECONSTRUCCIO fidel en arquitectura i
+missatges de les versions creades a les sessions de xat, NO una exportacio
+literal byte a byte dels fitxers que hi ha a la Raspberry Pi.
+
+Seccions validades amb hardware fins al 25-11-2026: Bluetooth ECG,
+processament de finestres 120 s, USB UART, ACK Arduino, downlinks i
+adquisicio durant transmissions. El parser 'interpretar_downlink.py' i
+la seva crida a 'comunicacio_persistent.py' son afegits posteriors
+NO validats amb hardware. L'execucio integrada d'aquesta reconstruccio
+NO s'ha fet en maquinari des de llavors.
+
+Proves automatitzades locals nomes garanteixen sintaxi, imports isolats i
+format dels missatges. No garantir exactitud medica dels BPM.
+
+PENDENT: .ino dels companys, .npz de les 2 finestres, JSON TTS, pip freeze real.

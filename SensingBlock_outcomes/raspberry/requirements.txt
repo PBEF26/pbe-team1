@@ -1,0 +1,7 @@
+# Dependències mínimes identificades a partir dels imports, SENSE versions fixades.
+# Aquest fitxer NO és la sortida real de 'pip freeze' de la Raspberry.
+# Quan es recuperi la Raspberry executar: python -m pip freeze > requirements.txt
+numpy
+scipy
+pyserial
+bitalino
