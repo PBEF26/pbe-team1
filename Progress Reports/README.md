@@ -4,6 +4,7 @@ Presentaciones de seguimiento del proyecto, ordenadas de la más reciente a la m
 
 | # | Fecha | Archivo |
 |---|-------|---------|
+| 6 | 02/12/2026 | [ProgressReport_PBE_02_12_26.pptx](ProgressReport_PBE_02_12_26.pptx) |
 | 5 | 25/11/2026 | [ProgressReport_PBE_25_11_26.pptx](ProgressReport_PBE_25_11_26.pptx) (mid-term review) |
 | 4 | 18/11/2026 | [ProgressReport_PBE_18_11_26.pptx](ProgressReport_PBE_18_11_26.pptx) |
 | 3 | 04/11/2026 | [ProgressReport_PBE_04_11_26.pptx](ProgressReport_PBE_04_11_26.pptx) |
