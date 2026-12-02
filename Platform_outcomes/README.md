@@ -132,7 +132,14 @@ Paneles del dashboard (todos leen la tabla `tts_lora_uplink_data`):
 - *Pulso del paciente (BPM)*: evolución de `avrgPulse`, `maxPulse` y `minPulse`.
 - *Último pulso medio*: último `avrgPulse` (verde 60–100, rojo < 60, naranja > 100).
 - *Últimos mensajes recibidos*: tabla con los 20 últimos uplinks (pulso + datos de radio).
-- *Mensaje del médico*: panel **Canvas** con un botón `VISIT DOCTOR` que hace `POST http://127.0.0.1:1880/grafana-trigger` con `{"msgType":1,"healthReport":"WARNING","action":"VISIT DOCTOR"}` (JSON) → downlink `01 02 04`.
+- *Mensaje del médico*: panel **Canvas** con 4 botones que hacen `POST http://127.0.0.1:1880/grafana-trigger` (JSON), como en la guía de la asignatura:
+
+  | Botón | Payload | Downlink |
+  |---|---|---|
+  | VISIT DOCTOR | `{"msgType":1,"healthReport":"WARNING","action":"VISIT DOCTOR"}` | `01 02 04` |
+  | ALL GOOD | `{"msgType":1,"healthReport":"GOOD","action":"NONE"}` | `01 00 00` |
+  | REST | `{"msgType":1,"healthReport":"STABLE","action":"REST"}` | `01 01 01` |
+  | TAKE MEDICATION | `{"msgType":1,"healthReport":"STABLE","action":"TAKE MEDICATION"}` | `01 01 02` |
 
 ### 5. Prueba sin hardware
 En TTS → dispositivo → **Messaging → Simulate uplink**, FPort `2`:
@@ -143,11 +150,21 @@ Comprobar: debug de Node-RED (debug 1 y debug 2), dashboard de Grafana y estado 
 ```
 curl "http://127.0.0.1:8181/api/v3/query_sql?db=pbe_lora_data&q=SELECT%20*%20FROM%20tts_lora_uplink_data&format=csv" -H "Authorization: Bearer %INFLUXDB3_AUTH_TOKEN%"
 ```
-Pulsar el botón *VISIT DOCTOR* de Grafana → en TTS (Live data) aparece el downlink `01 02 04` por FPort 1.
+Pulsar los botones de Grafana → en TTS (Live data) aparecen los downlinks `01 02 04`, `01 00 00`, `01 01 01` y `01 01 02` por FPort 1 (`logs/app_2026-12-02_botones_grafana.json`).
+
+### 6. Prueba con hardware real (02/12)
+Arduino MKR WAN 1310 con el sketch `LoraRPiBridge_PBE_v2` conectado al portátil; desde el Monitor Serie (9600 baud) se escribe la línea que normalmente envía la Raspberry:
+- `1,64,75,55,4` → uplink real `01 40 4B 37 04` → la alarma de Node-RED genera `01 02 03`.
+- `1,60,72,45,6` → uplink real `01 3C 48 2D 06` → la alarma (situación peor) genera `01 02 04`.
+- En el siguiente uplink, el Arduino imprime `DOWNLINK 01 02 04` (Clase A: el downlink baja tras un uplink).
+- Uplinks a 3 min de distancia; el ADR bajó el SF de 12 a 7 (airtime de 1,32 s a 0,05 s).
+- Si quedan downlinks antiguos en la cola de TTS, se entregan antes (uno por uplink): se puede vaciar con *Messaging → Downlink → Replace downlink queue*.
+- Log: `logs/app_2026-12-02_arduino_real_alarma.json`.
+- Después, con el Arduino conectado a la Raspberry: botón TAKE MEDICATION de Grafana → `01 01 02` → la Raspberry muestra `DOWNLINK 01 01 02` tras su uplink `01 4B 5F 41 08`. Log: `logs/app_2026-12-02_downlink_hasta_rpi.json`, captura `docs/evidencias/Task5_rpi_downlink_take_medication_02_12.png`.
 
 ## Gestión de los downlinks
 
-- **Manual desde Grafana:** botón *VISIT DOCTOR* del panel "Mensaje del médico" (HTTP POST a Node-RED, como en la guía de la asignatura).
+- **Manual desde Grafana:** 4 botones del panel "Mensaje del médico" (VISIT DOCTOR, ALL GOOD, REST, TAKE MEDICATION), con mensajes que el médico decide según su criterio; la alarma automática solo cubre el pulso mínimo bajo.
 - **Manual desde Node-RED:** los nodos *inject* "Feedback médico" (tipo 1) y "Configuración seguimiento" (tipo 2).
 - **Automático (Task 5):** la función *Alarma → downlink* de Node-RED elige el mensaje según la gravedad del `minPulse` recibido:
 
