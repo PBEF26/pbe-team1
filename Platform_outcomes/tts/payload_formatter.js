@@ -1,4 +1,5 @@
-// Payload formatter de pbe-team1-arduino (TTS: End devices > pbe-team1-arduino > Payload formatters)
+// Payload formatter de la aplicación pbe-team1-2026 (TTS: Applications > pbe-team1-2026 > Payload formatters).
+// Desde el 03/12 está a nivel de APLICACIÓN para que sirva a todos los dispositivos (antes solo en pbe-team1-arduino).
 // Uplink  (FPort 2): resumen ECG de 5 bytes -> msgtype, avrgPulse, maxPulse, minPulse, stdPulse
 // Downlink (FPort 1), v3 (25/11/2026): el primer byte indica el tipo de mensaje
 //   Tipo 1 - Mensaje medico al paciente (3 bytes): 01 EE AA

@@ -140,7 +140,7 @@
         "type": "function",
         "z": "4c9c00f1a461a97c",
         "name": "Construir downlink",
-        "func": "// Empaqueta un mensaje para el paciente en el formato de downlink de TTS por MQTT.\n// Entrada: msg.payload = JSON del mensaje, p. ej. {\"msgType\":1,\"healthReport\":\"WARNING\",\"action\":\"VISIT DOCTOR\"}\n//          (viene de los inject o del botón de Grafana).\n// Salida:  {downlinks:[{f_port, decoded_payload, priority}]} -> nodo Downlink TTS.\n//          TTS lo convierte en bytes con el encodeDownlink del payload formatter.\n// Origen: guía de la asignatura (NodeRed_InfluxDB_GrafanaIntegration_LocallDeployment_F26, pág. 6).\n// Modified by the Team: f_port 10 -> 1 (nuestros downlinks van por FPort 1).\n\n\n\n\nreturn {\n    \"payload\": {\n        \"downlinks\": [{\n            \"f_port\": 1,\n            \"decoded_payload\": msg.payload,\n            \"priority\": \"NORMAL\"\n        }]\n    }\n}\n",
+        "func": "// Empaqueta un mensaje para el paciente en el formato de downlink de TTS por MQTT.\n// Entrada: msg.payload = JSON del mensaje, p. ej. {\"msgType\":1,\"healthReport\":\"WARNING\",\"action\":\"VISIT DOCTOR\"}\n//          (viene de los inject o del botón de Grafana).\n// Salida:  {downlinks:[{f_port, decoded_payload, priority}]} -> nodo Downlink TTS.\n//          TTS lo convierte en bytes con el encodeDownlink del payload formatter.\n// Origen: guía de la asignatura (NodeRed_InfluxDB_GrafanaIntegration_LocallDeployment_F26, pág. 6).\n// Modified by the Team: f_port 10 -> 1 (nuestros downlinks van por FPort 1).\n\n\n\n\n// Modified by the Team (con IA, Claude, 03/12): varios dispositivos.\n// El mensaje puede llevar \"device\" (lo enviará el botón de Grafana);\n// si no lo lleva (inject de Node-RED), va al dispositivo 1.\nconst datos = Object.assign({}, msg.payload);\nconst id = datos.device || \"pbe-team1-arduino\";\ndelete datos.device;\n\nreturn {\n    \"topic\": \"v3/pbe-team1-2026@ttn/devices/\" + id + \"/down/push\",\n    \"payload\": {\n        \"downlinks\": [{\n            \"f_port\": 1,\n            \"decoded_payload\": datos,\n            \"priority\": \"NORMAL\"\n        }]\n    }\n}\n",
         "outputs": 1,
         "timeout": 0,
         "noerr": 0,
@@ -160,7 +160,7 @@
         "type": "mqtt out",
         "z": "4c9c00f1a461a97c",
         "name": "Downlink TTS",
-        "topic": "v3/pbe-team1-2026@ttn/devices/pbe-team1-arduino/down/push",
+        "topic": "",
         "qos": "0",
         "retain": "",
         "respTopic": "",
@@ -178,7 +178,7 @@
         "type": "function",
         "z": "4c9c00f1a461a97c",
         "name": "Alarma → downlink",
-        "func": "// Alarma automática (Task 5): si llega un uplink con pulso mínimo bajo, envía\n// un mensaje al paciente según la gravedad.\n// Entrada: msg.payload = JSON completo del uplink de TTS.\n// Salida:  downlink tipo 1 hacia el nodo Downlink TTS, o nada si el pulso es normal.\n//   minPulse 50-59 -> 01 02 03 (WARNING + REPEAT MEASUREMENT)\n//   minPulse 40-49 -> 01 02 04 (WARNING + VISIT DOCTOR)\n//   minPulse < 40  -> 01 03 05 (CRITICAL + CALL 112)\n// Máximo 1 aviso por hora salvo que empeore (memoria en context; se borra al reiniciar Node-RED).\n// Origen: código generado con IA (Claude, Anthropic) a partir de los rangos y mensajes\n// decididos por el equipo; probado y validado por el equipo (log TTS 28/11).\n\n\n\n\n// Alarma automática: elige el mensaje para el paciente según la gravedad del pulso mínimo\nconst d = msg.payload?.uplink_message?.decoded_payload;\nif (!d || typeof d.minPulse !== \"number\") return null;\n\nlet nivel, estado, accion;\nif (d.minPulse < 40) { nivel = 3; estado = \"CRITICAL\"; accion = \"CALL 112\"; }\nelse if (d.minPulse < 50) { nivel = 2; estado = \"WARNING\"; accion = \"VISIT DOCTOR\"; }\nelse if (d.minPulse < 60) { nivel = 1; estado = \"WARNING\"; accion = \"REPEAT MEASUREMENT\"; }\nelse return null;   // pulso normal: no se envía nada\n\n// Máximo 1 aviso por hora (límite de downlinks de TTN), salvo que la situación empeore\nconst ultimo = context.get(\"ultimoAviso\") || { t: 0, nivel: 0 };\nconst ahora = Date.now();\nif (ahora - ultimo.t < 60 * 60 * 1000 && nivel <= ultimo.nivel) return null;\ncontext.set(\"ultimoAviso\", { t: ahora, nivel: nivel });\n\nmsg.payload = {\n    downlinks: [{\n        f_port: 1,\n        priority: \"NORMAL\",\n        decoded_payload: { msgType: 1, healthReport: estado, action: accion }\n    }]\n};\nnode.warn(\"Alarma: minPulse = \" + d.minPulse + \" -> \" + estado + \" + \" + accion);\nreturn msg;",
+        "func": "// Alarma automática (Task 5): si llega un uplink con pulso mínimo bajo, envía\n// un mensaje al paciente según la gravedad.\n// Entrada: msg.payload = JSON completo del uplink de TTS.\n// Salida:  downlink tipo 1 hacia el nodo Downlink TTS (msg.topic = topic down/push del\n//          MISMO dispositivo), o nada si el pulso es normal.\n//   minPulse 50-59 -> 01 02 03 (WARNING + REPEAT MEASUREMENT)\n//   minPulse 40-49 -> 01 02 04 (WARNING + VISIT DOCTOR)\n//   minPulse < 40  -> 01 03 05 (CRITICAL + CALL 112)\n// Máximo 1 aviso por hora y por dispositivo salvo que empeore (memoria en context; se borra al reiniciar Node-RED o hacer Deploy).\n// Origen: código generado con IA (Claude, Anthropic) a partir de los rangos y mensajes\n// decididos por el equipo; probado y validado por el equipo (logs TTS 28/11 y 03/12).\n\n// Modified by the Team (con IA, Claude, 03/12): varios dispositivos.\n//   - el downlink va al mismo dispositivo que envió el uplink (msg.topic)\n//   - la memoria de \"1 aviso por hora\" se guarda por dispositivo\nconst d = msg.payload?.uplink_message?.decoded_payload;\nconst id = msg.payload?.end_device_ids?.device_id;\nif (!d || !id || typeof d.minPulse !== \"number\") return null;\n\nlet nivel, estado, accion;\nif (d.minPulse < 40) { nivel = 3; estado = \"CRITICAL\"; accion = \"CALL 112\"; }\nelse if (d.minPulse < 50) { nivel = 2; estado = \"WARNING\"; accion = \"VISIT DOCTOR\"; }\nelse if (d.minPulse < 60) { nivel = 1; estado = \"WARNING\"; accion = \"REPEAT MEASUREMENT\"; }\nelse return null;   // pulso normal: no se envía nada\n\n// Máximo 1 aviso por hora POR DISPOSITIVO, salvo que la situación empeore\nconst clave = \"ultimoAviso_\" + id;\nconst ultimo = context.get(clave) || { t: 0, nivel: 0 };\nconst ahora = Date.now();\nif (ahora - ultimo.t < 60 * 60 * 1000 && nivel <= ultimo.nivel) return null;\ncontext.set(clave, { t: ahora, nivel: nivel });\n\nmsg.topic = \"v3/pbe-team1-2026@ttn/devices/\" + id + \"/down/push\";\nmsg.payload = {\n    downlinks: [{\n        f_port: 1,\n        priority: \"NORMAL\",\n        decoded_payload: { msgType: 1, healthReport: estado, action: accion }\n    }]\n};\nnode.warn(\"Alarma \" + id + \": minPulse = \" + d.minPulse + \" -> \" + estado + \" + \" + accion);\nreturn msg;",
         "outputs": 1,
         "timeout": 0,
         "noerr": 0,
@@ -308,7 +308,7 @@
         "wires": []
     },
     {
-        "id": "b0a1d51b70104523",
+        "id": "6bf31641504c5204",
         "type": "global-config",
         "env": [],
         "modules": {

@@ -57,3 +57,53 @@ app_2026-11-28_alarma_gravedad.json
 
 Nota: en los JSON se ha eliminado el subcampo 'authentication' (identificador de la API key);
 el resto del contenido es el exportado de TTS sin cambios.
+
+02/12/2026 (app_2026-12-02_botones_grafana.json; horas UTC, +1 = hora local)
+  Task 5 (botones del panel "Mensaje del médico" de Grafana → POST /grafana-trigger → Node-RED → TTS):
+    07:22:10  VISIT DOCTOR     -> 01 02 04 (WARNING + VISIT DOCTOR)
+    07:22:13  REST             -> 01 01 01 (STABLE + REST)
+    07:22:15  ALL GOOD         -> 01 00 00 (GOOD + NONE)
+    07:22:17  TAKE MEDICATION  -> 01 01 02 (STABLE + TAKE MEDICATION)
+
+02/12/2026 (app_2026-12-02_arduino_real_alarma.json; horas UTC, +1 = hora local)
+  Task 2 + Task 5 con hardware real (Arduino MKR WAN 1310 conectado al portátil; Monitor Serie en lugar de la Raspberry):
+    07:40:48  join OTAA
+    07:41:16  uplink real 01 4B 5F 41 08 (SF12, 1,32 s de airtime; 2 gateways). Baja un downlink antiguo de la cola: DOWNLINK 02 0A 32 78 (tipo 2)
+    07:44:41  uplink real 01 4B 5F 41 08 (SF8): ADR bajando el SF
+    07:48:04  uplink real 01 40 4B 37 04 (minPulse 55, SF7) -> alarma Node-RED -> 01 02 03 en cola (detrás de mensajes antiguos)
+    07:56:55  cola sustituida desde la consola de TTS ("Replace downlink queue") con 01 00 00
+    07:58:02  uplink real 01 3C 48 2D 06 (minPulse 45) -> alarma (empeora) -> 01 02 04 en cola; baja 01 00 00 (Monitor Serie: DOWNLINK 01 00 00)
+    08:01:21  uplink real 01 4B 5F 41 08 -> baja 01 02 04 (Monitor Serie: DOWNLINK 01 02 04); cola vacía (f_pending = false)
+  Evidencias: docs/evidencias/Task5_arduino_serial_*_02_12.png
+
+02/12/2026 (app_2026-12-02_downlink_hasta_rpi.json; horas UTC, +1 = hora local)
+  Task 5 · downlink de punta a punta hasta la Raspberry (Arduino conectado a la RPi de Ares):
+    08:07:25  botón VISIT DOCTOR -> 01 02 04 en cola
+    08:14:16  join del Arduino (ya conectado a la Raspberry)
+    08:18:35  botón TAKE MEDICATION -> 01 01 02 en cola (detrás del anterior)
+    08:18:43  uplink de la RPi 01 4B 5F 41 08 -> baja 01 02 04 (f_pending = true); la RPi muestra DOWNLINK 01 02 04
+    08:53:01  uplink de la RPi 01 4B 5F 41 08 -> baja 01 01 02, cola vacía (f_pending = false)
+              la RPi muestra OK 01 4B 5F 41 08 y DOWNLINK 01 01 02 (captura Task5_rpi_downlink_take_medication_02_12.png)
+
+03/12/2026 (app_2026-12-03_multidispositivo_antes.json; horas UTC, +1 = hora local)
+  Task 5 · prueba con 2 dispositivos ANTES del arreglo (uplinks simulados con "Simulate uplink" de TTS):
+    Segundo dispositivo registrado el 02/12: pbe-team1-arduino2 (DevEUI A8610A3338276112).
+    17:25-17:27  primeros uplinks del dispositivo 2 sin decoded_payload: el formatter estaba solo en
+                 el dispositivo 1 -> se copia el formatter v4 a nivel de aplicación (sirve para todos).
+    17:31:38  pbe-team1-arduino  uplink 01 48 5A 46 05 (minPulse 70, normal)
+    17:31:47  pbe-team1-arduino2 uplink 01 3C 48 2D 06 (minPulse 45) -> la alarma genera 01 02 04
+    17:31:47  ese downlink 01 02 04 se pone en la cola de pbe-team1-arduino (el paciente equivocado):
+              el nodo Downlink TTS tenía el topic fijo del dispositivo 1.
+    Grafana mezcla los dos dispositivos en la gráfica, en "Último pulso medio" y en la tabla.
+
+03/12/2026 (app_2026-12-03_multidispositivo_despues.json; horas UTC, +1 = hora local)
+  Task 5 · prueba con 2 dispositivos DESPUÉS del arreglo (Node-RED, Grafana y alerta por dispositivo):
+    17:42:31  pbe-team1-arduino2 uplink 01 3C 48 2D 06 (minPulse 45) -> alarma -> 01 02 04 en la cola
+              de pbe-team1-arduino2 (el dispositivo correcto)
+    17:43:32  inject "Feedback médico" de Node-RED (sin "device") -> 01 00 00 a pbe-team1-arduino
+    18:06-18:08  pruebas de los 4 botones de Grafana con el desplegable "Paciente"
+    18:09:29  botón ALL GOOD con Paciente = pbe-team1-arduino  -> 01 00 00 a pbe-team1-arduino
+    18:09:34  botón REST     con Paciente = pbe-team1-arduino2 -> 01 01 01 a pbe-team1-arduino2
+    18:12:46  pbe-team1-arduino2 uplink minPulse 45 / 18:13:01 pbe-team1-arduino uplink minPulse 70
+              -> alerta de Grafana con 2 instancias: device_id=pbe-team1-arduino2 Alerting,
+                 device_id=pbe-team1-arduino Normal (captura Task5_multidispositivo_despues_alerta_instancias_03_12.png)

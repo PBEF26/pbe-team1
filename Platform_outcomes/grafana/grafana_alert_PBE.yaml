@@ -21,7 +21,7 @@ groups:
                 intervalMs: 1000
                 maxDataPoints: 43200
                 rawQuery: true
-                rawSql: "SELECT time, \"minPulse\"\r\nFROM tts_lora_uplink_data\r\nWHERE $__timeFilter(time)\r\nORDER BY time"
+                rawSql: "SELECT device_id, \"minPulse\"\r\nFROM (\r\n  SELECT device_id, \"minPulse\",\r\n         ROW_NUMBER() OVER (PARTITION BY device_id ORDER BY time DESC) AS fila\r\n  FROM tts_lora_uplink_data\r\n  WHERE $__timeFilter(time)\r\n)\r\nWHERE fila = 1"
                 refId: A
                 sql:
                     columns:

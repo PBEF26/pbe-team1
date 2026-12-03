@@ -5,8 +5,8 @@
     "name": "adksxk5",
     "namespace": "default",
     "uid": "046b111e-fc83-43e5-ac0f-63f123861c25",
-    "resourceVersion": "1795973531797018",
-    "generation": 10,
+    "resourceVersion": "1796321286821016",
+    "generation": 24,
     "creationTimestamp": "2026-11-25T08:34:26Z",
     "labels": {
       "grafana.app/deprecatedInternalID": "4312972033429504"
@@ -15,7 +15,7 @@
       "grafana.app/createdBy": "user:cg5ckfksp4feoc",
       "grafana.app/saved-from-ui": "Grafana v13.3.2 (bd75498687)",
       "grafana.app/updatedBy": "user:cg5ckfksp4feoc",
-      "grafana.app/updatedTimestamp": "2026-11-29T17:32:11Z"
+      "grafana.app/updatedTimestamp": "2026-12-03T18:08:06Z"
     }
   },
   "spec": {
@@ -47,7 +47,7 @@
         "kind": "Panel",
         "spec": {
           "id": 1,
-          "title": "Pulso del paciente (BPM)",
+          "title": "Pulso del paciente (BPM) – ${paciente}",
           "description": "",
           "links": [],
           "data": {
@@ -69,7 +69,7 @@
                         "editorMode": "code",
                         "format": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT time, \"avrgPulse\", \"maxPulse\", \"minPulse\"\r\nFROM tts_lora_uplink_data\r\nWHERE $__timeFilter(time)\r\nORDER BY time",
+                        "rawSql": "SELECT time, \"avrgPulse\", \"maxPulse\", \"minPulse\"\r\nFROM tts_lora_uplink_data\r\nWHERE $__timeFilter(time) AND device_id = '${paciente}'\r\nORDER BY time",
                         "sql": {
                           "columns": [
                             {
@@ -178,7 +178,7 @@
         "kind": "Panel",
         "spec": {
           "id": 2,
-          "title": "Último pulso medio",
+          "title": "Último pulso medio – ${paciente}",
           "description": "",
           "links": [],
           "data": {
@@ -200,7 +200,7 @@
                         "editorMode": "code",
                         "format": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT time, \"avrgPulse\"\r\nFROM tts_lora_uplink_data\r\nORDER BY time DESC\r\nLIMIT 1",
+                        "rawSql": "SELECT time, \"avrgPulse\"\r\nFROM tts_lora_uplink_data\r\nWHERE device_id = '${paciente}'\r\nORDER BY time DESC\r\nLIMIT 1",
                         "sql": {
                           "columns": [
                             {
@@ -284,7 +284,7 @@
         "kind": "Panel",
         "spec": {
           "id": 3,
-          "title": "Últimos mensajes recibidos",
+          "title": "Últimos mensajes recibidos – ${paciente}",
           "description": "",
           "links": [],
           "data": {
@@ -306,7 +306,7 @@
                         "editorMode": "code",
                         "format": "table",
                         "rawQuery": true,
-                        "rawSql": "SELECT time, \"avrgPulse\", \"maxPulse\", \"minPulse\", \"stdPulse\", f_port, sf, rx_gws, gw1_id, gw1_rssi, gw1_snr\r\nFROM tts_lora_uplink_data\r\nWHERE $__timeFilter(time)\r\nORDER BY time DESC\r\nLIMIT 20",
+                        "rawSql": "SELECT time, \"avrgPulse\", \"maxPulse\", \"minPulse\", \"stdPulse\", f_port, sf, rx_gws, gw1_id, gw1_rssi, gw1_snr\r\nFROM tts_lora_uplink_data\r\nWHERE $__timeFilter(time) AND device_id = '${paciente}'\r\nORDER BY time DESC\r\nLIMIT 20",
                         "sql": {
                           "columns": [
                             {
@@ -395,9 +395,33 @@
                   "spec": {
                     "query": {
                       "kind": "DataQuery",
-                      "group": "",
+                      "group": "influxdb",
                       "version": "v0",
-                      "spec": {}
+                      "datasource": {
+                        "name": "cg5ckmpucgu0wc"
+                      },
+                      "spec": {
+                        "dataset": "iox",
+                        "editorMode": "code",
+                        "format": "table",
+                        "rawSql": "",
+                        "sql": {
+                          "columns": [
+                            {
+                              "parameters": [],
+                              "type": "function"
+                            }
+                          ],
+                          "groupBy": [
+                            {
+                              "property": {
+                                "type": "string"
+                              },
+                              "type": "groupBy"
+                            }
+                          ]
+                        }
+                      }
                     },
                     "refId": "A",
                     "hidden": false
@@ -447,7 +471,7 @@
                         "align": "center",
                         "api": {
                           "contentType": "application/json",
-                          "data": "{\"msgType\":1,\"healthReport\":\"WARNING\",\"action\":\"VISIT DOCTOR\"}",
+                          "data": "{\"device\":\"${paciente}\",\"msgType\":1,\"healthReport\":\"WARNING\",\"action\":\"VISIT DOCTOR\"}",
                           "endpoint": "http://127.0.0.1:1880/grafana-trigger",
                           "headerParams": [],
                           "method": "POST",
@@ -474,8 +498,154 @@
                       "placement": {
                         "height": 45,
                         "left": 100,
+                        "rotation": 0,
                         "top": 100,
                         "width": 150
+                      },
+                      "type": "button"
+                    },
+                    {
+                      "background": {
+                        "color": {
+                          "fixed": "transparent"
+                        }
+                      },
+                      "border": {
+                        "color": {
+                          "fixed": "dark-green"
+                        }
+                      },
+                      "config": {
+                        "align": "center",
+                        "api": {
+                          "contentType": "application/json",
+                          "data": "{\"device\":\"${paciente}\",\"msgType\":1,\"healthReport\":\"GOOD\",\"action\":\"NONE\"}",
+                          "endpoint": "http://127.0.0.1:1880/grafana-trigger",
+                          "headerParams": [],
+                          "method": "POST",
+                          "queryParams": [],
+                          "successMessage": "API call was successful"
+                        },
+                        "color": {
+                          "fixed": "#F0F4FD"
+                        },
+                        "size": 14,
+                        "style": {
+                          "variant": "success"
+                        },
+                        "text": {
+                          "fixed": "ALL GOOD",
+                          "mode": "fixed"
+                        }
+                      },
+                      "connections": [],
+                      "constraint": {
+                        "horizontal": "left",
+                        "vertical": "top"
+                      },
+                      "name": "Element 3",
+                      "placement": {
+                        "height": 45,
+                        "left": 100,
+                        "rotation": 0,
+                        "top": 162,
+                        "width": 150
+                      },
+                      "type": "button"
+                    },
+                    {
+                      "background": {
+                        "color": {
+                          "fixed": "transparent"
+                        }
+                      },
+                      "border": {
+                        "color": {
+                          "fixed": "dark-green"
+                        }
+                      },
+                      "config": {
+                        "align": "center",
+                        "api": {
+                          "contentType": "application/json",
+                          "data": "{\"device\":\"${paciente}\",\"msgType\":1,\"healthReport\":\"STABLE\",\"action\":\"REST\"}",
+                          "endpoint": "http://127.0.0.1:1880/grafana-trigger",
+                          "headerParams": [],
+                          "method": "POST",
+                          "queryParams": [],
+                          "successMessage": "API call was successful"
+                        },
+                        "color": {
+                          "fixed": "#F0F4FD"
+                        },
+                        "size": 14,
+                        "style": {
+                          "variant": "secondary"
+                        },
+                        "text": {
+                          "fixed": "REST",
+                          "mode": "fixed"
+                        }
+                      },
+                      "constraint": {
+                        "horizontal": "left",
+                        "vertical": "top"
+                      },
+                      "name": "Element 4",
+                      "placement": {
+                        "height": 45,
+                        "left": 283,
+                        "rotation": 0,
+                        "top": 100,
+                        "width": 150
+                      },
+                      "type": "button"
+                    },
+                    {
+                      "background": {
+                        "color": {
+                          "fixed": "transparent"
+                        }
+                      },
+                      "border": {
+                        "color": {
+                          "fixed": "dark-green"
+                        }
+                      },
+                      "config": {
+                        "align": "center",
+                        "api": {
+                          "contentType": "application/json",
+                          "data": "{\"device\":\"${paciente}\",\"msgType\":1,\"healthReport\":\"STABLE\",\"action\":\"TAKE MEDICATION\"}",
+                          "endpoint": "http://127.0.0.1:1880/grafana-trigger",
+                          "headerParams": [],
+                          "method": "POST",
+                          "queryParams": [],
+                          "successMessage": "API call was successful"
+                        },
+                        "color": {
+                          "fixed": "#ffffff"
+                        },
+                        "size": 14,
+                        "style": {
+                          "variant": "primary"
+                        },
+                        "text": {
+                          "fixed": "TAKE MEDICATION",
+                          "mode": "fixed"
+                        }
+                      },
+                      "constraint": {
+                        "horizontal": "left",
+                        "vertical": "top"
+                      },
+                      "name": "Element 5",
+                      "placement": {
+                        "height": 45,
+                        "left": 283,
+                        "rotation": 0,
+                        "top": 162,
+                        "width": 190
                       },
                       "type": "button"
                     }
@@ -594,7 +764,42 @@
       "fiscalYearStartMonth": 0
     },
     "title": "PBE - Monitorización del paciente",
-    "variables": [],
+    "variables": [
+      {
+        "kind": "QueryVariable",
+        "spec": {
+          "name": "paciente",
+          "current": {
+            "text": "pbe-team1-arduino",
+            "value": "pbe-team1-arduino"
+          },
+          "label": "Paciente",
+          "hide": "dontHide",
+          "refresh": "onDashboardLoad",
+          "skipUrlSync": false,
+          "query": {
+            "kind": "DataQuery",
+            "group": "influxdb",
+            "version": "v0",
+            "datasource": {
+              "name": "cg5ckmpucgu0wc"
+            },
+            "spec": {
+              "query": "SELECT DISTINCT device_id FROM tts_lora_uplink_data",
+              "refId": "InfluxVariableQueryEditor-VariableQuery"
+            }
+          },
+          "regex": "",
+          "regexApplyTo": "value",
+          "sort": "alphabeticalAsc",
+          "definition": "SELECT DISTINCT device_id FROM tts_lora_uplink_data",
+          "options": [],
+          "multi": false,
+          "includeAll": false,
+          "allowCustomValue": true
+        }
+      }
+    ],
     "preferences": {
       "layout": {
         "kind": "AutoGridLayout",

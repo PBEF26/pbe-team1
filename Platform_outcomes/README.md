@@ -15,9 +15,9 @@ Diagrama completo con los formatos de datos: [`docs/Task1_DataManagementBlock.pn
 | Carpeta / fichero | Qué es |
 |---|---|
 | `node-red/flows_PBE.json` | Flujos de Node-RED: uplink (MQTT), downlink (MQTT), escritura en InfluxDB3 y entrada HTTP desde Grafana |
-| `grafana/grafana_dashboard_PBE.json` | Dashboard "PBE – Monitorización del paciente" (3 paneles + botón de downlink) |
-| `grafana/grafana_alert_PBE.yaml` | Regla de alarma "Pulso mínimo bajo" (minPulse < 60) |
-| `tts/payload_formatter.js` | Payload formatter de TTS (uplink 5 B / downlink por tipos, v4) |
+| `grafana/grafana_dashboard_PBE.json` | Dashboard "PBE – Monitorización del paciente" (desplegable *Paciente*, 3 paneles + 4 botones de downlink). Formato de export de Grafana 13 (`dashboard.grafana.app/v2`) |
+| `grafana/grafana_alert_PBE.yaml` | Regla de alarma "Pulso mínimo bajo" (último minPulse < 60), una instancia por dispositivo |
+| `tts/payload_formatter.js` | Payload formatter de TTS (uplink 5 B / downlink por tipos, v4), configurado a nivel de aplicación |
 | `tts/payload_formatter_v2_old.js` | Versión anterior (downlink fijo de 4 bytes), sustituida el 25/11 |
 | `logs/` | Logs exportados de TTS (Live data) y `LogsOutline.txt` con las horas de cada task |
 | `docs/` | Diagrama del bloque (Task 1) y capturas de evidencia (`docs/evidencias/`) |
@@ -120,15 +120,17 @@ Flujos incluidos:
 - `Grafana downlink (http in POST /grafana-trigger) → Construir downlink → Downlink TTS` (+ `http response`): downlink enviado desde el botón de Grafana.
 - `Uplink TTS → Alarma → downlink → Downlink TTS`: downlink automático cuando `minPulse < 60` (ver "Gestión de los downlinks").
 
-Nota: el contador de "un aviso por hora" se guarda en la memoria de Node-RED (`context`); solo se reinicia al reiniciar Node-RED, no al pulsar *Instanciar*.
+Nota: el contador de "un aviso por hora" se guarda **por dispositivo** en la memoria de Node-RED (`context`); se reinicia al reiniciar Node-RED o al hacer *Deploy* de esa función.
+
+Varios dispositivos: el nodo *Downlink TTS* tiene el **topic vacío**; cada función pone `msg.topic = v3/pbe-team1-2026@ttn/devices/<device_id>/down/push`. La alarma usa el `device_id` del uplink; *Construir downlink* usa el campo `device` del mensaje (botones de Grafana) o, si no lo lleva (inject), `pbe-team1-arduino`.
 
 ### 4. Grafana
 1. Instalar Grafana OSS y abrir `http://localhost:3000` (admin/admin la primera vez).
 2. **Connections → Data sources → InfluxDB**: Query language **SQL**, URL `http://localhost:8181`, Database `pbe_lora_data`, Token, *Insecure Connection* activado.
-3. **Dashboards → New → Import** → `grafana/grafana_dashboard_PBE.json` (seleccionar el data source anterior).
-4. **Alerting → Alert rules → Import** (o crear a mano) con `grafana/grafana_alert_PBE.yaml`: último `minPulse` de los últimos 15 min < 60 → *Firing*; evaluación cada 1 min; sin datos → Normal.
+3. **Dashboards → New → Import** → `grafana/grafana_dashboard_PBE.json` (seleccionar el data source anterior). Incluye la variable `paciente` (Query: `SELECT DISTINCT device_id FROM tts_lora_uplink_data`) que se muestra como desplegable *Paciente*.
+4. **Alerting → Alert rules → Import** (o crear a mano) con `grafana/grafana_alert_PBE.yaml`: último `minPulse` **de cada dispositivo** en los últimos 15 min < 60 → *Firing*; evaluación cada 1 min; sin datos → Normal. La consulta devuelve una fila por `device_id` (con `ROW_NUMBER() … PARTITION BY device_id`) y Grafana crea una instancia de alerta por dispositivo, con la etiqueta `device_id`.
 
-Paneles del dashboard (todos leen la tabla `tts_lora_uplink_data`):
+Paneles del dashboard (todos leen la tabla `tts_lora_uplink_data` filtrando `device_id = '${paciente}'`):
 - *Pulso del paciente (BPM)*: evolución de `avrgPulse`, `maxPulse` y `minPulse`.
 - *Último pulso medio*: último `avrgPulse` (verde 60–100, rojo < 60, naranja > 100).
 - *Últimos mensajes recibidos*: tabla con los 20 últimos uplinks (pulso + datos de radio).
@@ -136,10 +138,12 @@ Paneles del dashboard (todos leen la tabla `tts_lora_uplink_data`):
 
   | Botón | Payload | Downlink |
   |---|---|---|
-  | VISIT DOCTOR | `{"msgType":1,"healthReport":"WARNING","action":"VISIT DOCTOR"}` | `01 02 04` |
-  | ALL GOOD | `{"msgType":1,"healthReport":"GOOD","action":"NONE"}` | `01 00 00` |
-  | REST | `{"msgType":1,"healthReport":"STABLE","action":"REST"}` | `01 01 01` |
-  | TAKE MEDICATION | `{"msgType":1,"healthReport":"STABLE","action":"TAKE MEDICATION"}` | `01 01 02` |
+  | VISIT DOCTOR | `{"device":"${paciente}","msgType":1,"healthReport":"WARNING","action":"VISIT DOCTOR"}` | `01 02 04` |
+  | ALL GOOD | `{"device":"${paciente}","msgType":1,"healthReport":"GOOD","action":"NONE"}` | `01 00 00` |
+  | REST | `{"device":"${paciente}","msgType":1,"healthReport":"STABLE","action":"REST"}` | `01 01 01` |
+  | TAKE MEDICATION | `{"device":"${paciente}","msgType":1,"healthReport":"STABLE","action":"TAKE MEDICATION"}` | `01 01 02` |
+
+  Grafana sustituye `${paciente}` por el dispositivo elegido en el desplegable, y el downlink va a ese dispositivo.
 
 ### 5. Prueba sin hardware
 En TTS → dispositivo → **Messaging → Simulate uplink**, FPort `2`:
@@ -161,6 +165,20 @@ Arduino MKR WAN 1310 con el sketch `LoraRPiBridge_PBE_v2` conectado al portátil
 - Si quedan downlinks antiguos en la cola de TTS, se entregan antes (uno por uplink): se puede vaciar con *Messaging → Downlink → Replace downlink queue*.
 - Log: `logs/app_2026-12-02_arduino_real_alarma.json`.
 - Después, con el Arduino conectado a la Raspberry: botón TAKE MEDICATION de Grafana → `01 01 02` → la Raspberry muestra `DOWNLINK 01 01 02` tras su uplink `01 4B 5F 41 08`. Log: `logs/app_2026-12-02_downlink_hasta_rpi.json`, captura `docs/evidencias/Task5_rpi_downlink_take_medication_02_12.png`.
+
+### 7. Varios dispositivos (03/12)
+La profesora nos dio un segundo Arduino para comprobar qué pasa con más de un dispositivo. Se registró en TTS como `pbe-team1-arduino2` (misma aplicación, mismo JoinEUI, AppKey propia; sketch igual con otro `arduino_secrets.h`). Join y primer uplink real el 02/12.
+
+**Antes del arreglo** (uplinks simulados de los dos dispositivos, `logs/app_2026-12-03_multidispositivo_antes.json`):
+- El dispositivo 2 llegaba sin `decoded_payload`: el formatter estaba solo en el dispositivo 1 → se movió a la **aplicación**.
+- La alarma de un uplink del **dispositivo 2** (minPulse 45) ponía el `01 02 04` en la cola del **dispositivo 1** (topic fijo en el nodo *Downlink TTS*).
+- Grafana mezclaba los dos pacientes (gráfica, último pulso y tabla) y la alerta no decía de quién era.
+
+**Arreglo:** downlink al dispositivo que corresponde (`msg.topic`), memoria de la alarma por dispositivo, desplegable *Paciente* en Grafana usado por los paneles y los botones, y alerta con una instancia por `device_id`.
+
+**Después del arreglo** (`logs/app_2026-12-03_multidispositivo_despues.json`): la alarma del dispositivo 2 va a su cola; los botones van al paciente elegido; la alerta muestra `pbe-team1-arduino2` *Alerting* y `pbe-team1-arduino` *Normal*. Capturas `docs/evidencias/Task5_multidispositivo_*_03_12.png`.
+
+Pendiente: probarlo con los dos Arduinos reales en el laboratorio (recepción del downlink por radio en cada uno).
 
 ## Gestión de los downlinks
 
@@ -193,5 +211,6 @@ Se ha usado **Claude (Anthropic)** como asistente. Detalle por elemento:
 | Función *Alarma → downlink* (downlink automático) | IA |
 | Diagrama del Task 1 | IA |
 | Payload formatter de TTS | v1 Equipo (Bruno); v2 corrección con ayuda de IA; v3 (downlink por tipos) escrito con IA a partir del diseño acordado por el equipo |
+| Varios dispositivos (03/12): cambios en *Alarma → downlink* y *Construir downlink* (topic por dispositivo, memoria por dispositivo), consulta de la variable *Paciente*, filtro `device_id` en los paneles, campo `device` en los botones y consulta de la alerta por dispositivo | IA. Detección del problema, registro del segundo dispositivo, configuración en Grafana/TTS y pruebas: equipo |
 
 Todo el despliegue (instalación, configuración de TTS y credenciales), las pruebas y la validación con los logs de TTS los ha hecho el equipo.
